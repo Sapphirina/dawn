@@ -10,7 +10,7 @@ An agent born with dawn is nobody else. It starts with no memories, no voice and
 
 ## Requirements
 
-git and [Claude Code](https://claude.com/claude-code) for the birth. The trama engine comes after the birth (below). While dawn and trama are private, only people with access to both can use them.
+git and [Claude Code](https://claude.com/claude-code) for the birth. The trama engine comes after the birth (below). While trama is private, only people with access to it can run an agent's workflows.
 
 ## Birth of an agent
 
@@ -53,10 +53,13 @@ With it, two workflows come with every agent:
 
   Without the key, the dream fails on the first night that has entries to dream, saying what is missing.
 
-Then install the dawn plugin in the agent's folder, open Claude Code and call the birth:
+Then install the dawn plugin in the agent's folder, open Claude Code and call the birth. The install only finds the plugin once Claude Code has added the marketplace that `.claude/settings.json` declares, so the first command adds it:
 
 ```sh
-cd ~/agents/vega && claude plugin install dawn@dawn --scope project && claude
+cd ~/agents/vega
+CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude -p /usage
+claude plugin install dawn@dawn --scope project
+claude
 ```
 
 ```text
@@ -82,7 +85,7 @@ It needs [uv](https://docs.astral.sh/uv/). The function never updates trama by i
 
 The common skills live in this repository, in [`plugin/skills/`](plugin/skills/), and are not copied into the agent: each client reads them at the tag in the agent's `.dawn-version`. The agent keeps only its own skills, in `.claude/skills/`.
 
-- **Claude Code:** the plugin `dawn`, from the marketplace of this repository, pinned by `ref` in the agent's `.claude/settings.json`. `claude plugin install dawn@dawn --scope project` installs it; the skills are `/dawn:birth`, `/dawn:journal` and so on. Claude Code clones this private repository with the git credentials of the machine (`gh auth login` and `gh auth setup-git`).
+- **Claude Code:** the plugin `dawn`, from the marketplace of this repository, pinned by `ref` in the agent's `.claude/settings.json`. `CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude -p /usage` adds the marketplace, in a folder Claude Code trusts, and `claude plugin install dawn@dawn --scope project` installs the plugin; the skills are `/dawn:birth`, `/dawn:journal` and so on. `claude plugin details dawn@dawn` shows the version and the five skills.
 - **OpenCode** does not read Claude Code plugins. It reads skills from `~/.config/opencode/skills/`, so link there a checkout of dawn at the agent's version:
 
   ```sh

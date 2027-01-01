@@ -121,8 +121,9 @@ dawn: $name's repository is ready at $target ($lang, $tz).
 Next:
   1. Create a private repository on GitHub and add it as the remote, before the birth:
      the interview writes what the person tells about themselves into USER.md and commits it.
-  2. cd $target && claude plugin install dawn@dawn --scope project
-     (the dawn plugin $version: the birth and the memory skills)
+  2. cd $target
+     CLAUDE_CODE_SYNC_PLUGIN_INSTALL=1 claude -p /usage   (adds the dawn marketplace)
+     claude plugin install dawn@dawn --scope project     (the plugin $version: the birth and the memory skills)
   3. claude, then /dawn:birth
 EOF
 }
