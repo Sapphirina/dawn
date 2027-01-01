@@ -9,9 +9,9 @@ name: dream
 on:
   schedule:
     - cron: '17 2 * * *'
-      timezone: {{TIMEZONE}}
+      timezone: '{{TIMEZONE}}'
     - cron: '47 8 * * *'
-      timezone: {{TIMEZONE}}
+      timezone: '{{TIMEZONE}}'
   workflow_dispatch:
     inputs:
       day:

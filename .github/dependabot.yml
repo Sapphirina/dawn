@@ -1,6 +1,11 @@
 version: 2
 updates:
+  # This repository's workflows, and the ones every new agent is born with: the template's
+  # workflows and its setup-trama action.
   - package-ecosystem: github-actions
-    directory: /
+    directories:
+      - /
+      - /template
+      - /template/.github/actions/setup-trama
     schedule:
       interval: weekly
