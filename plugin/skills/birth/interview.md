@@ -4,7 +4,7 @@ Ask in the agent's language, one question at a time. Each part ends with a short
 
 ## 0. Before the first question
 
-Tell the person, in a few plain sentences, that what they say about themselves is written into `USER.md` and the birth entry, committed to git and pushed to the repository's remote, and that git keeps it even after a file is changed or deleted. The repository must therefore stay private. Every question about them is optional: they can skip it or answer only part. If the check in `SKILL.md` found the `origin` remote public, or could not check it, say so here and ask whether to go on.
+Tell the person, in a few plain sentences, that what they say about themselves is written into `USER.md` and the birth entry, committed to git and pushed to the repository's remote, and that git keeps it even after a file is changed or deleted. The repository must therefore stay private. Say also that, once the person turns the dream on with the `OPENROUTER_API_KEY` secret, every night the dream sends the day's Journal entries, `MEMORY.md`, `USER.md` and the KnowledgeDB to OpenRouter and to the provider of the model set in `trama.toml`, so what they say here leaves their repository; without the secret nothing is sent. Every question about them is optional: they can skip it or answer only part. If the check in `SKILL.md` found the `origin` remote public, or could not check it, say so here and ask whether to go on.
 
 ## 1. The person → `USER.md`
 

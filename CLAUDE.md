@@ -16,7 +16,7 @@ dawn makes a new agent be born (`new-agent.sh` and `template/`) and holds the sk
 ## Releases
 
 - A release is a tag `v<version>`, the `version` in `plugin/.claude-plugin/plugin.json`: one version for the skills and the architecture. An agent pins it in `.dawn-version` and in the `ref` of its `.claude/settings.json`.
-- To release, bump that `version` in the pull request: `.github/workflows/tag.yml` tags the merge on `main` when the version has no tag yet. Never move or delete a tag.
+- To release, bump that `version` in the pull request: the `tag` job of `.github/workflows/ci.yml` tags the merge on `main` when the version has no tag yet, once the checks pass on it. Never move or delete a tag.
 - SemVer, in 0.x while the structure still changes: a fix in a skill bumps the patch; an architecture change or a new behavior bumps the minor.
 
 ## Rules
