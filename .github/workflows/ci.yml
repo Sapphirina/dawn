@@ -54,3 +54,37 @@ jobs:
             echo "pinned an untagged commit without --unreleased"
             exit 1
           fi
+
+  # Tags main with v<version>, the version in plugin/.claude-plugin/plugin.json, when that version
+  # has no tag yet, and only after the checks passed on that same commit. The tag is the dawn
+  # release an agent pins, in .dawn-version and in the plugin's ref. A tag is never moved: a
+  # version that already has one is left as it is, and the repository's rules refuse a move.
+  tag:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: tag
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Tag the version when it is new
+        run: |
+          version="$(jq -r .version plugin/.claude-plugin/plugin.json)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::not a version in plugin.json: $version"
+            exit 1
+          fi
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag already exists."
+            exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $GITHUB_SHA as $tag."
