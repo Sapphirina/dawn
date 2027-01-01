@@ -5,7 +5,7 @@ dawn makes a new agent be born (`new-agent.sh` and `template/`) and holds the sk
 ## Language
 
 - Files (the template, the skills, the README) in English: an agent speaks its own language, set at birth in its `AGENTS.md`.
-- Commits and pull requests in pt-BR, as Conventional Commits.
+- Commits, pull request titles and descriptions, review comments and replies in English, as Conventional Commits. This repository is public.
 
 ## Two kinds of change
 
@@ -22,7 +22,7 @@ dawn makes a new agent be born (`new-agent.sh` and `template/`) and holds the sk
 ## Rules
 
 - Skills have no placeholders: they speak of "the agent" and "this repository", and read what varies from the agent's files (`AGENTS.md`). Placeholders (`{{AGENT_NAME}}`, `{{LANG}}`, `{{TIMEZONE}}`, `{{REPO}}`, `{{DAWN_VERSION}}`) exist only in `template/`, filled by `new-agent.sh`.
-- Nothing specific to one agent comes here: it stays in that agent's repository.
+- Nothing specific to one agent comes here: it stays in that agent's repository. No file, commit, pull request or comment names an agent that was born with dawn, or its private repository.
 - Never a real person's data, a credential or an agent's memory in this repository.
 
 ## Checks
