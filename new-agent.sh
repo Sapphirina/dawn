@@ -42,7 +42,7 @@ main() {
     esac
   done
   [ -n "$target" ] && [ -n "$name" ] && [ -n "$lang" ] || usage
-  case "$name$lang" in *'{{'* | *'}}'* | *$'\n'*) die "the name and the language cannot hold {{, }} or a newline" ;; esac
+  case "$name$lang" in *'{{'* | *'}}'* | *[[:cntrl:]]*) die "the name and the language cannot hold {{, }}, a newline or another control character" ;; esac
 
   if [ -z "$tz" ]; then
     tz="$(readlink /etc/localtime 2>/dev/null | sed 's|.*/zoneinfo/||')" || true
