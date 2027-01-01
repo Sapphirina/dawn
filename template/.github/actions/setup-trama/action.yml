@@ -6,8 +6,9 @@ description: >-
 
 inputs:
   token:
-    description: A token that reads Sapphirina/trama (the repository is private).
-    required: true
+    description: A token for gh release download; Sapphirina/trama is public, so the job's own token is enough.
+    required: false
+    default: ${{ github.token }}
   extra:
     description: "'server' for the MCP server's dependencies; empty for the core only."
     required: false
@@ -27,7 +28,7 @@ runs:
       run: |
         set -euo pipefail
         if [ -z "$GH_TOKEN" ]; then
-          echo "::error::No token to read Sapphirina/trama: set the TRAMA_TOKEN secret of this repository."
+          echo "::error::No token for gh release download."
           exit 1
         fi
         dir="$RUNNER_TEMP/trama"

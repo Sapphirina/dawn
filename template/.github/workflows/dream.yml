@@ -45,8 +45,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup-trama
-        with:
-          token: ${{ secrets.TRAMA_TOKEN }}
       - name: Dream the pending days
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

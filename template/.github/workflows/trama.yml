@@ -21,8 +21,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-trama
-        with:
-          token: ${{ secrets.TRAMA_TOKEN }}
       - run: |
           trama memory status
           trama journal list > /dev/null
