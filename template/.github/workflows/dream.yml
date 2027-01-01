@@ -1,0 +1,58 @@
+name: dream
+
+# Each night, dreams the days before today that still have entry files, oldest first, one
+# commit per day: trama dream run, then trama validate --expect dream with the engine pinned in
+# the base, then a push to main (a dream round never goes through a PR). GitHub can drop a
+# schedule at the turn of the hour under load: the second run is the backup, and finds nothing
+# pending if the first one already dreamed. The model comes from [dream] in trama.toml; its
+# key is the OPENROUTER_API_KEY secret.
+on:
+  schedule:
+    - cron: '17 2 * * *'
+      timezone: {{TIMEZONE}}
+    - cron: '47 8 * * *'
+      timezone: {{TIMEZONE}}
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'One day (YYYY-MM-DD); empty = every pending day'
+        type: string
+        required: false
+      again:
+        description: 'Dream again a day already closed (needs the day)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dream
+  cancel-in-progress: false
+
+jobs:
+  dream:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup-trama
+        with:
+          token: ${{ secrets.TRAMA_TOKEN }}
+      - name: Dream the pending days
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ inputs.day }}
+          AGAIN: ${{ inputs.again }}
+          GIT_USER_NAME: ${{ vars.GIT_USER_NAME }}
+          GIT_USER_EMAIL: ${{ vars.GIT_USER_EMAIL }}
+        run: .github/scripts/dream.sh

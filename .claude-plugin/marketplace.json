@@ -1,0 +1,14 @@
+{
+  "name": "dawn",
+  "description": "The skills every agent born with dawn uses: the birth, the Journal, the KnowledgeDB, recall and the L1 files.",
+  "owner": {
+    "name": "Sapphirina"
+  },
+  "plugins": [
+    {
+      "name": "dawn",
+      "source": "./plugin",
+      "description": "The birth interview and the memory skills of an agent born with dawn."
+    }
+  ]
+}

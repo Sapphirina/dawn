@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "dawn": {
+      "source": {
+        "source": "github",
+        "repo": "Sapphirina/dawn",
+        "ref": "{{DAWN_VERSION}}"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "dawn@dawn": true
+  }
+}

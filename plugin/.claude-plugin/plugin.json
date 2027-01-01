@@ -1,0 +1,9 @@
+{
+  "name": "dawn",
+  "version": "0.1.0",
+  "description": "The birth interview and the memory skills of an agent born with dawn: birth, journal, knowledge, recall and memory.",
+  "author": {
+    "name": "Sapphirina"
+  },
+  "license": "Apache-2.0"
+}

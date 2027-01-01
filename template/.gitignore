@@ -1,0 +1,21 @@
+.DS_Store
+.venv/
+__pycache__/
+.claude/settings.local.json
+# Secrets never go into memory: they stay out of git too.
+.env
+.env.*
+!.env.example
+.secrets*
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+credentials
+credentials*.json
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*

@@ -1,0 +1,48 @@
+name: setup-trama
+description: >-
+  Installs the trama release pinned in .trama-version with gh release download: the wheel
+  with --no-deps, its dependencies from the release's locked requirements with
+  --require-hashes, every file checked against the release's SHA256SUMS. Puts `trama` on the PATH.
+
+inputs:
+  token:
+    description: A token that reads Sapphirina/trama (the repository is private).
+    required: true
+  extra:
+    description: "'server' for the MCP server's dependencies; empty for the core only."
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        version: '0.13.9'
+        enable-cache: false
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        EXTRA: ${{ inputs.extra }}
+      run: |
+        set -euo pipefail
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::error::No token to read Sapphirina/trama: set the TRAMA_TOKEN secret of this repository."
+          exit 1
+        fi
+        dir="$RUNNER_TEMP/trama"
+        version=$(tr -d '[:space:]' < .trama-version)
+        requirements="requirements${EXTRA:+-$EXTRA}.txt"
+        wheel="trama-${version#v}-py3-none-any.whl"
+        gh release download "$version" -R Sapphirina/trama -D "$dir" \
+          --pattern SHA256SUMS --pattern "$wheel" --pattern "$requirements"
+        # Each file must be listed in SHA256SUMS and match it; a missing line fails.
+        (cd "$dir" && for file in "$wheel" "$requirements"; do
+          grep -E "^[0-9a-f]{64}  $file\$" SHA256SUMS | sha256sum -c --strict --quiet -
+        done)
+        uv venv --quiet --python 3.14 "$dir/venv"
+        export VIRTUAL_ENV="$dir/venv"
+        uv pip install --quiet --require-hashes -r "$dir/$requirements"
+        uv pip install --quiet --no-deps "$dir/$wheel"
+        echo "$dir/venv/bin" >> "$GITHUB_PATH"
+        "$dir/venv/bin/trama" --help > /dev/null

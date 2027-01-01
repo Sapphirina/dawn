@@ -1,0 +1,87 @@
+name: journal
+
+# The Journal gate. A PR to main with a single commit that changes only one file, under
+# memory/journal/, goes through `trama validate --expect entry` and, once it passes, is merged
+# by squash on its own. Any other PR goes by without the gate or the merge: it waits for review.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: journal-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    outputs:
+      only: ${{ steps.scope.outputs.only }}
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      # The base, not the PR: the gate runs the base's action, engine version and trama.toml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Is it only a Journal entry?
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+          commits=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .commits)
+          only=false
+          if [ "$SAME_REPO" = true ] && [ "$DRAFT" = false ] && [ "$commits" = 1 ] &&
+            [ "$(printf '%s\n' "$files" | wc -l)" -eq 1 ] && [[ "$files" == memory/journal/* ]]; then
+            only=true
+          fi
+          echo "only=$only" >> "$GITHUB_OUTPUT"
+          echo "Only a Journal entry: $only"
+      - if: steps.scope.outputs.only == 'true'
+        uses: ./.github/actions/setup-trama
+        with:
+          token: ${{ secrets.TRAMA_TOKEN }}
+      - name: Validate the entry with trama validate
+        if: steps.scope.outputs.only == 'true'
+        run: |
+          git cat-file -e "$HEAD_SHA^{commit}"
+          trama validate --expect entry "$BASE" "$HEAD_SHA"
+
+  merge:
+    needs: entry
+    if: needs.entry.outputs.only == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge only the validated revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/commits/main" --jq .sha)" = "$BASE"
+          gh api "$repo/pulls/$PR" | jq -e --arg sha "$HEAD_SHA" '
+            .state == "open" and .draft == false and .base.ref == "main" and
+            .head.sha == $sha and .commits == 1 and .changed_files == 1'
+          expected=$(gh api "$repo/git/commits/$HEAD_SHA" --jq .tree.sha)
+          merged=$(gh api --method PUT "$repo/pulls/$PR/merge" -f sha="$HEAD_SHA" -f merge_method=squash |
+            jq -er 'select(.merged == true) | .sha')
+          test "$(gh api "$repo/git/commits/$merged" --jq .tree.sha)" = "$expected"

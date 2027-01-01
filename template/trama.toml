@@ -1,0 +1,11 @@
+format = 1
+
+[journal]
+timezone = "{{TIMEZONE}}"
+accept_days = 1
+
+[dream]
+model = "openai/gpt-6.3-astra"
+base_url = "https://openrouter.ai/api/v1"
+api_key_env = "OPENROUTER_API_KEY"
+prompt = "instructions/DREAM.md"

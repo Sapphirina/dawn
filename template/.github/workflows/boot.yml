@@ -1,0 +1,40 @@
+name: boot
+
+# Keeps BOOT.md, the four context files joined, in step with them on main. It runs on every push
+# to main that changes one of them and after every dream run that succeeds, since a push made
+# with the dream's GITHUB_TOKEN starts no workflow. Its own push changes only BOOT.md and is made
+# with the same token, so it never starts itself again.
+on:
+  push:
+    branches: [main]
+    paths: [AGENTS.md, SOUL.md, MEMORY.md, USER.md]
+  workflow_run:
+    workflows: [dream]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boot
+  cancel-in-progress: false
+
+jobs:
+  boot:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Write BOOT.md and push it if it changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_USER_NAME: ${{ vars.GIT_USER_NAME }}
+          GIT_USER_EMAIL: ${{ vars.GIT_USER_EMAIL }}
+        run: .github/scripts/boot.sh --push

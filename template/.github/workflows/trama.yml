@@ -1,0 +1,29 @@
+name: trama
+
+# Installs the trama pinned in .trama-version and runs the engine on this repository when the
+# version, the settings or the install change. The engine's own tests run in its repository.
+on:
+  pull_request:
+    paths:
+      - '.trama-version'
+      - 'trama.toml'
+      - '.github/actions/setup-trama/**'
+      - '.github/workflows/trama.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-trama
+        with:
+          token: ${{ secrets.TRAMA_TOKEN }}
+      - run: |
+          trama memory status
+          trama journal list > /dev/null
+          trama index build
