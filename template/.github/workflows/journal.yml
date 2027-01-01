@@ -52,8 +52,6 @@ jobs:
           echo "Only a Journal entry: $only"
       - if: steps.scope.outputs.only == 'true'
         uses: ./.github/actions/setup-trama
-        with:
-          token: ${{ secrets.TRAMA_TOKEN }}
       - name: Validate the entry with trama validate
         if: steps.scope.outputs.only == 'true'
         run: |

@@ -35,13 +35,7 @@ Before the birth, create a **private** repository on GitHub and add it as the re
 cd ~/agents/vega && gh repo create vega --private --source . --push
 ```
 
-While trama is private, the agent's workflows need a token that reads it. Create a fine-grained token with read access to the trama repository's contents and save it as the `TRAMA_TOKEN` secret of the agent's repository:
-
-```sh
-gh secret set TRAMA_TOKEN -R <you>/vega
-```
-
-With it, two workflows come with every agent:
+Two workflows come with every agent:
 
 - `journal`: a PR with a single commit that changes only one Journal file is checked with `trama validate --expect entry` and merged on its own; any other PR waits for your review.
 - `trama`: when `.trama-version` or `trama.toml` changes, it installs that trama release (checked against its `SHA256SUMS`) and runs the engine on the memory.
