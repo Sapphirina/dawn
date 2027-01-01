@@ -45,7 +45,9 @@ Four workflows come with every agent. They install trama from its public release
   gh secret set OPENROUTER_API_KEY -R <you>/vega
   ```
 
-  Without the key, the dream fails on the first night that has entries to dream, saying what is missing.
+  Without the key, the dream fails on the first night that has entries to dream, saying what is missing, and sends nothing.
+
+  With it, the dream sends to OpenRouter, and through it to the model's provider, the day's Journal entries, `MEMORY.md`, `USER.md` and every KnowledgeDB note: what you tell the agent about yourself leaves your repository every night. Choose the model, and read the provider's data policy, with that in mind.
 - `boot`: whenever `AGENTS.md`, `SOUL.md`, `MEMORY.md` or `USER.md` changes on `main`, and after each dream, it writes `BOOT.md` again, the four files joined, for a client that wakes up from one file (`instructions/CHATGPT.md`).
 
 Then install the dawn plugin in the agent's folder, open Claude Code and call the birth. The install only finds the plugin once Claude Code has added the marketplace that `.claude/settings.json` declares, so the first command adds it:
