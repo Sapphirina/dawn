@@ -22,7 +22,9 @@ write() {
 write
 [[ "${1:-}" == --push ]] || exit 0
 
-git config user.name "${GIT_USER_NAME:-{{AGENT_NAME}}}"
+# The agent's name is the heading of AGENTS.md, read here and never written into this script.
+name=$(sed -n '1s/^# *//p' AGENTS.md)
+git config user.name "${GIT_USER_NAME:-${name:-agent}}"
 git config user.email "${GIT_USER_EMAIL:-boot@users.noreply.github.com}"
 gh auth setup-git
 for attempt in 1 2 3; do

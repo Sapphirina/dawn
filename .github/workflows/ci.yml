@@ -43,6 +43,15 @@ jobs:
           if grep -rIn '{{[A-Z_]*}}' "$RUNNER_TEMP/vega" --exclude-dir=.git; then
             exit 1
           fi
+          # A name with shell characters stays out of the scripts, which still parse.
+          ./new-agent.sh "$RUNNER_TEMP/odd" --name 'Ve"ga$(false)`x`}' --unreleased
+          for script in "$RUNNER_TEMP"/odd/.github/scripts/*.sh; do
+            bash -n "$script"
+            if grep -F 'Ve"ga' "$script"; then
+              echo "the name was written into $script"
+              exit 1
+            fi
+          done
           if ./new-agent.sh "$RUNNER_TEMP/vega" --name Vega --unreleased; then
             echo "accepted a folder that is not empty"
             exit 1

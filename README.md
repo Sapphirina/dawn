@@ -109,18 +109,23 @@ An agent can have its own email address and GitHub account, so that its commits,
    git config user.email "vega@example.com"
    ```
 
-3. **Give the GitHub account access** to the agent's repository, and accept the invitation from that account. You stay the owner, and you review and merge its pull requests. That is a convention, not a lock: with `push` access the account can push to `main` too, so protect `main` in the agent's repository if you want it enforced:
+3. **Give the GitHub account access** to the agent's repository, and accept the invitation from that account. You stay the owner, and you review and merge its pull requests. That is a convention, not a lock: with `push` access the account can push to `main` too.
 
    ```sh
    gh api -X PUT repos/<you>/vega/collaborators/<agent-user> -f permission=push
    ```
 
+   A ruleset on `main` that blocks force pushes and deletion works with the agent's workflows. One that requires a pull request or a review also stops them: the dream pushes its commits straight to `main`, and the `journal` workflow merges an entry on its own, both with the workflow's token.
+
 4. **Credentials stay out of the repository.** If the agent should push or open pull requests as itself (with squash merges, the commit on `main` takes the author of the pull request), give it a `gh` of its own, so yours stays signed in as you: a fine-grained token of its account, limited to its repository, saved in a separate config folder, and used by git in that repository only:
 
    ```sh
-   GH_CONFIG_DIR=~/.config/gh-vega gh auth login --with-token < token.txt && rm token.txt
-   git -C vega config credential.https://github.com.helper '!GH_CONFIG_DIR=$HOME/.config/gh-vega gh auth git-credential'
-   ``` Never write a password or a token in a file of the repository.
+   GH_CONFIG_DIR=~/.config/gh-vega gh auth login --with-token    # paste the token, then Enter and Ctrl-D
+   git -C ~/agents/vega config --add credential.https://github.com.helper ''
+   git -C ~/agents/vega config --add credential.https://github.com.helper '!GH_CONFIG_DIR=$HOME/.config/gh-vega gh auth git-credential'
+   ```
+
+   The token goes in by the keyboard, never by a file. The empty helper clears the ones of your global git config (the system keychain, your own `gh`), which would otherwise answer first and push as you. Never write a password or a token in a file of the repository.
 5. **Tell the agent:** write the address and the user name, and what each is for, in the `## Accounts` section of its `AGENTS.md`, by a commit you review.
 6. **Sign the dream as the agent:** set the repository variables `GIT_USER_NAME` and `GIT_USER_EMAIL` to the agent's name and address; without them the dream signs as "Dream of <name>".
 
@@ -143,9 +148,10 @@ vega/
 ├── .trama-version
 ├── .dawn-version        the dawn release the agent was born from (a tag)
 ├── opencode.jsonc
-├── BOOT.md              the four context files joined, written by .github/workflows/boot.yml
+├── BOOT.md              the four context files joined: written at the scaffold, kept by the boot workflow
 ├── instructions/        CHATGPT.md, to paste into a ChatGPT project, and DREAM.md, the dream's prompt
 ├── .claude/settings.json   the dawn plugin, pinned to .dawn-version
+├── .github/             the journal, trama, dream and boot workflows, their scripts and the setup-trama action
 ├── .gitignore
 └── memory/{journal,knowledge,dream,research}/
 ```
@@ -154,7 +160,7 @@ The skills come from the dawn plugin, not from copies. An agent's own skills, if
 
 ## Checks
 
-The CI runs shellcheck, checks that the plugin's manifests are valid JSON, and makes a new agent with the script, which must fill every placeholder and refuse a folder that is not empty.
+The CI scans the whole history for secrets with gitleaks, runs shellcheck, checks that the plugin's manifests are valid JSON, and makes new agents with the script: it must fill every placeholder, keep a name with shell characters out of the scripts, and refuse a folder that is not empty or a checkout off a release tag. When the checks pass on `main`, its `tag` job tags a new version.
 
 ## License
 

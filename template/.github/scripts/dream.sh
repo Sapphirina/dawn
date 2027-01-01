@@ -26,7 +26,9 @@ if [[ ${#days[@]} -eq 0 ]]; then
 fi
 [[ -n "${OPENROUTER_API_KEY:-}" ]] || { echo "::error::Set the OPENROUTER_API_KEY secret: the key of the dream's model."; exit 1; }
 start=$(git rev-parse HEAD)
-git config user.name "${GIT_USER_NAME:-Dream of {{AGENT_NAME}}}"
+# The agent's name is the heading of AGENTS.md, read here and never written into this script.
+name=$(sed -n '1s/^# *//p' AGENTS.md)
+git config user.name "${GIT_USER_NAME:-Dream of ${name:-the agent}}"
 git config user.email "${GIT_USER_EMAIL:-dream@users.noreply.github.com}"
 for day in "${days[@]}"; do
   base=$(git rev-parse HEAD)

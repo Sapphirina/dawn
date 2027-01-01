@@ -27,9 +27,10 @@ dawn makes a new agent be born (`new-agent.sh` and `template/`) and holds the sk
 
 ## Checks
 
-The CI (`.github/workflows/ci.yml`), the same to run before a push:
+The CI (`.github/workflows/ci.yml`), the same to run before a push (the CI also checks what `new-agent.sh` must refuse):
 
 ```sh
+gitleaks git --redact --no-banner .
 shellcheck new-agent.sh
 jq empty .claude-plugin/marketplace.json plugin/.claude-plugin/plugin.json template/.claude/settings.json
 ./new-agent.sh "$(mktemp -d)/vega" --name Vega --lang pt-BR --unreleased   # must leave no {{PLACEHOLDER}}
