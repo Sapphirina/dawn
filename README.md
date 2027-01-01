@@ -10,7 +10,7 @@ An agent born with dawn is nobody else. It starts with no memories, no voice and
 
 ## Requirements
 
-git and [Claude Code](https://claude.com/claude-code) for the birth. The trama engine comes after the birth (below). While trama is private, only people with access to it can run an agent's workflows.
+git and [Claude Code](https://claude.com/claude-code) for the birth. The [trama](https://github.com/Sapphirina/trama) engine comes after the birth (below).
 
 ## Birth of an agent
 
@@ -35,7 +35,7 @@ Before the birth, create a **private** repository on GitHub and add it as the re
 cd ~/agents/vega && gh repo create vega --private --source . --push
 ```
 
-Two workflows come with every agent:
+Four workflows come with every agent. They install trama from its public releases with the workflow's own token, so they need no secret of their own:
 
 - `journal`: a PR with a single commit that changes only one Journal file is checked with `trama validate --expect entry` and merged on its own; any other PR waits for your review.
 - `trama`: when `.trama-version` or `trama.toml` changes, it installs that trama release (checked against its `SHA256SUMS`) and runs the engine on the memory.
@@ -46,6 +46,7 @@ Two workflows come with every agent:
   ```
 
   Without the key, the dream fails on the first night that has entries to dream, saying what is missing.
+- `boot`: whenever `AGENTS.md`, `SOUL.md`, `MEMORY.md` or `USER.md` changes on `main`, and after each dream, it writes `BOOT.md` again, the four files joined, for a client that wakes up from one file (`instructions/CHATGPT.md`).
 
 Then install the dawn plugin in the agent's folder, open Claude Code and call the birth. The install only finds the plugin once Claude Code has added the marketplace that `.claude/settings.json` declares, so the first command adds it:
 
